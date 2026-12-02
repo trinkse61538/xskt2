@@ -1,12 +1,13 @@
+import {renderStatLab} from './stat-lab-v311.js';
 import {todayISO,addDays,clampDate,firstOfMonth,shiftMonth,parseISO,localISO,MIN_DATE,MAX_DATE,invalidateHistory} from './data.js';
 import {readProfile,saveProfile,clearProfile} from './personal.js';
 import {XSMN_SCHEDULE} from './history.js';
 import {readChoice,saveChoice,FOLLOW_KEY,STATS_KEY} from './station-v31.js';
 const scopeOptions=['station1','any',...[...new Set(Object.values(XSMN_SCHEDULE).flat())].map(n=>'station:'+n)];
 const storedScope=readChoice(STATS_KEY,'station1');
-import {renderToday,renderBest,renderGuide,renderStats,renderCalendar,renderCompare,renderAll,renderProfile,renderMethod,renderAbout} from './screens.js?v=3.10.1';
+import {renderToday,renderBest,renderGuide,renderStats,renderCalendar,renderCompare,renderAll,renderProfile,renderMethod,renderAbout} from './screens.js?v=3.11.0';
 
-import {initLookupV381} from './lookup-v381.js?v=3.10.1';
+import {initLookupV381} from './lookup-v381.js?v=3.11.0';
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const initial=todayISO(),d=parseISO(initial);
@@ -29,8 +30,8 @@ function syncNav(){
 }
 async function setScreen(name){if(name==='stats')return openMore('stats');state.screen=name;state.moreSub=null;syncNav();await renderActive();window.scrollTo({top:0,behavior:'instant'});}
 function showMoreMenu(){state.moreSub=null;$('#moreMenu').hidden=false;$$('.subscreen').forEach(x=>x.classList.remove('active'));$('#screenTitle').textContent='Thêm';}
-async function openMore(name){if(name==='all')return setScreen('all');state.screen='more';state.moreSub=name;syncNav();$('#moreMenu').hidden=true;$$('.subscreen').forEach(x=>x.classList.toggle('active',x.id===`more-${name}`));$('#screenTitle').textContent={profile:'Hồ sơ Personal',calendar:'Lịch tháng',compare:'Đối chiếu đài',stats:'Thống kê',method:'Phương pháp',about:'Phiên bản'}[name]||'Thêm';await renderMore(name);window.scrollTo({top:0,behavior:'instant'});}
-async function renderMore(name){if(name==='profile')return renderProfile(ctx);if(name==='calendar')return renderCalendar(ctx);if(name==='compare')return renderCompare(ctx);if(name==='stats')return renderStats(ctx);if(name==='method')return renderMethod(ctx);if(name==='about')return renderAbout(ctx);}
+async function openMore(name){if(name==='all')return setScreen('all');state.screen='more';state.moreSub=name;syncNav();$('#moreMenu').hidden=true;$$('.subscreen').forEach(x=>x.classList.toggle('active',x.id===`more-${name}`));$('#screenTitle').textContent={statlab:'Mô hình thống kê',profile:'Hồ sơ Personal',calendar:'Lịch tháng',compare:'Đối chiếu đài',stats:'Thống kê',method:'Phương pháp',about:'Phiên bản'}[name]||'Thêm';await renderMore(name);window.scrollTo({top:0,behavior:'instant'});}
+async function renderMore(name){if(name==='statlab')return renderStatLab();if(name==='profile')return renderProfile(ctx);if(name==='calendar')return renderCalendar(ctx);if(name==='compare')return renderCompare(ctx);if(name==='stats')return renderStats(ctx);if(name==='method')return renderMethod(ctx);if(name==='about')return renderAbout(ctx);}
 async function renderActive(){const token=++renderToken;try{if(state.screen==='today')await renderToday(ctx);else if(state.screen==='best')await renderBest(ctx);else if(state.screen==='guide')await renderGuide(ctx);else if(state.screen==='all')await renderAll(ctx);else if(state.screen==='lookup')initLookupV381($('#screen-lookup'));else if(state.screen==='more'){if(state.moreSub)await renderMore(state.moreSub);else showMoreMenu();}}catch(e){console.error(e);toast(e.message||'Có lỗi khi render');}if(token!==renderToken)return;syncControls();}
 function syncControls(){
   $('#datePick').value=state.date;$('#bestStart').value=state.bestStart;$('#guideStake').value=state.guideStake;

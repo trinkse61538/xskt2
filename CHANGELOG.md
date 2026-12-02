@@ -1,5 +1,12 @@
 # Changelog
 
+## V3.11.0 — Statistical Research Lab
+
+- Tab độc lập trong Thêm; walk-forward từ 2015, train từ 2010, Đài 1 / Top 2.
+- Ba mô hình cố định, random baseline theo số đuôi phân biệt, Bonferroni, log loss, chi-square, xuất JSON.
+- Loại kỳ thiếu, không dùng kết quả cùng ngày / tương lai; không đề xuất đặt cược.
+
+
 ## Web V1.1 — 2026-09-01
 
 - Hoàn thiện SPA 5 tab: Hôm nay / Ngày tốt / Hướng dẫn / Thống kê / Thêm.
