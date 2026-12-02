@@ -1,4 +1,4 @@
-name: V3.0.1 Stability Checks
+name: V3.10.1 Stability Checks
 on:
   workflow_dispatch:
     inputs:
@@ -14,20 +14,25 @@ jobs:
   deployment:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with: {python-version: '3.12'}
-      - run: python scripts/check_deployment_v301.py
+      - name: Check production with bounded propagation retry
+        run: |
+          for attempt in 1 2 3; do
+            if python scripts/check_deployment_v301.py; then exit 0; fi
+            if [ "$attempt" != 3 ]; then sleep 45; fi
+          done
+          exit 1
   source_probe:
-    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with: {python-version: '3.12'}
       - run: pip install -r requirements.txt
       - env:
-          PROBE_DATE: ${{ inputs.probe_date }}
+          PROBE_DATE: ${{ inputs.probe_date || '' }}
         run: |
           if [[ -n "$PROBE_DATE" ]]; then
             [[ "$PROBE_DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || exit 2

@@ -1,7 +1,9 @@
 name: Update XSMN History
 on:
   schedule:
-    - cron: '20 10,13,18,23 * * *'
+    # 17:40, 20:20, 01:20, 06:20 VN; retries after draw publication.
+    - cron: '40 10 * * *'
+    - cron: '20 13,18,23 * * *'
   workflow_dispatch:
     inputs:
       recovery_batch:
@@ -17,20 +19,26 @@ jobs:
   update:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/checkout@v5
         with:
           repository: trinkse61538/xskt
           ref: 2accbacde384b5e514d4f5dcda8f0f07e5cc767b
           path: _legacy_reference
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with: {python-version: '3.12'}
       - run: pip install -r requirements.txt
       - name: Fetch completed days
         id: crawl
         continue-on-error: true
-        run: python scripts/update_history.py
+        run: |
+          if python scripts/update_history.py; then exit 0; fi
+          echo '::warning::Initial crawl incomplete; retry once in 45 seconds (TLS verification stays enabled).'
+          sleep 45
+          python scripts/update_history.py
       - name: Audit, derive and compare
         id: derive
         env:
@@ -54,9 +62,9 @@ jobs:
             git pull --rebase origin main
             git push origin main
           fi
-      - name: Report recent integrity failures only
+      - name: Report history freshness and recent integrity failures
         if: always() && steps.derive.outcome == 'success'
-        run: python -c "import json,sys; h=json.load(open('data/history/derived/health.json')); sys.exit(any(x['date'] >= '2026-01-01' for x in h['invalid']))"
+        run: python scripts/check_history_freshness_v3101.py
       - name: Surface incomplete crawl
         if: always() && steps.crawl.outcome != 'success'
         run: exit 1

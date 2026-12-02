@@ -1,7 +1,9 @@
 name: Freeze Universal daily record
 on:
   schedule:
+    # 07:15, 09:11, 11:11, 13:11 VN; missed runs are never backdated.
     - cron: '15 0 * * *'
+    - cron: '11 2,4,6 * * *'
   workflow_dispatch:
 permissions:
   contents: write
@@ -12,8 +14,10 @@ jobs:
   freeze:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
         with: {python-version: '3.12'}
       - run: python scripts/freeze_predictions.py
       - run: |
