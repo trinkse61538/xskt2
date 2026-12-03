@@ -1,13 +1,13 @@
-import {renderStatLab} from './stat-lab-v311.js';
+import {renderStatLab} from './stat-lab-v312.js';
 import {todayISO,addDays,clampDate,firstOfMonth,shiftMonth,parseISO,localISO,MIN_DATE,MAX_DATE,invalidateHistory} from './data.js';
 import {readProfile,saveProfile,clearProfile} from './personal.js';
 import {XSMN_SCHEDULE} from './history.js';
 import {readChoice,saveChoice,FOLLOW_KEY,STATS_KEY} from './station-v31.js';
 const scopeOptions=['station1','any',...[...new Set(Object.values(XSMN_SCHEDULE).flat())].map(n=>'station:'+n)];
 const storedScope=readChoice(STATS_KEY,'station1');
-import {renderToday,renderBest,renderGuide,renderStats,renderCalendar,renderCompare,renderAll,renderProfile,renderMethod,renderAbout} from './screens.js?v=3.11.0';
+import {renderToday,renderBest,renderGuide,renderStats,renderCalendar,renderCompare,renderAll,renderProfile,renderMethod,renderAbout} from './screens.js?v=3.12.0';
 
-import {initLookupV381} from './lookup-v381.js?v=3.11.0';
+import {initLookupV381} from './lookup-v381.js?v=3.12.0';
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const initial=todayISO(),d=parseISO(initial);

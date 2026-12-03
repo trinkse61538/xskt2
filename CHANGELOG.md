@@ -1,5 +1,11 @@
 # Changelog
 
+## V3.12.0 — Scientific Research Lab
+
+- Randomness audit, stability, Holm correction, paired historical comparison, Monte Carlo and local prospective tracking.
+- No change to Universal/Personal engines; no betting recommendations.
+
+
 ## V3.11.0 — Statistical Research Lab
 
 - Tab độc lập trong Thêm; walk-forward từ 2015, train từ 2010, Đài 1 / Top 2.
