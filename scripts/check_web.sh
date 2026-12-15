@@ -14,6 +14,7 @@ if command -v node >/dev/null 2>&1; then
   node --test tests/personal-v310.test.mjs
   node --test tests/stat-model-v311.test.mjs
   node --test tests/science-v312.test.mjs
+  node --test tests/sync-v3121.test.mjs
   node --test tests/all-days-v36.test.mjs
   node --test tests/lookup-v38.test.mjs
   node --test tests/lookup-v381.test.mjs

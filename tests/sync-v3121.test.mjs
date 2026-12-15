@@ -1,0 +1,8 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {nextSlot,statusView} from '../assets/sync-v3121.js';
+import {targetDate,sync} from '../cloudflare/xskt2-sync/worker.mjs';
+const now=Date.parse('2026-12-15T10:30:00Z');const env={GITHUB_TOKEN:'test-only'};const h={revision:'r',updatedThrough:'2026-12-15',expectedThrough:'2026-12-15',coverage:{2026:{missing:[],noDraw:0}}};
+test('VN cutoff and next slot',()=>{assert.equal(targetDate(now),'2026-12-15');assert.equal(targetDate(Date.parse('2026-12-15T10:09:00Z')),'2026-12-14');assert.equal(nextSlot(new Date(now)),'17:37')});
+test('UI only claims evidence with matching status',()=>{assert.equal(statusView(h,null,new Date(now)).fresh,true);assert.equal(statusView(h,{revision:'old'},new Date(now)).details,'');assert.equal(statusView({...h,updatedThrough:'2026-12-14'},null,new Date(now)).fresh,false)});
+test('worker skip published',async()=>{let calls=0;assert.equal(await sync(env,async()=>{calls++;return Response.json(h)},now),'already published');assert.equal(calls,1)});
+test('worker skips active and dispatches stale',async()=>{const stale={...h,updatedThrough:'2026-12-14'};let calls=0;const r=await sync(env,async()=>Response.json(calls++===0?stale:{workflow_runs:[{status:'queued'}]}),now);assert.equal(r,'workflow already active');calls=0;assert.match(await sync(env,async(url,opt)=>{calls++;if(calls===1)return Response.json(stale);if(calls===2)return Response.json({workflow_runs:[]});assert.equal(opt.method,'POST');assert.equal(JSON.parse(opt.body).ref,'main');return new Response(null,{status:204})},now),/dispatched/);assert.equal(calls,3)});

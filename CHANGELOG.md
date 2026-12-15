@@ -1,5 +1,11 @@
 # Changelog
 
+## V3.12.1 — Same-day Result Sync
+
+- Multiple VN evening retries, optional Cloudflare Cron dispatch, fast freshness gate.
+- Explicit GitHub Pages deployment (one-time setup), public sync status and 90-second refresh.
+- Strict two-source crawler, immutable raw, ledger cutoff and all model algorithms unchanged.
+
 ## V3.12.0 — Scientific Research Lab
 
 - Randomness audit, stability, Holm correction, paired historical comparison, Monte Carlo and local prospective tracking.

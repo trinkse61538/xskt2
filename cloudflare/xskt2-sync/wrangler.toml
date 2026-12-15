@@ -1,0 +1,10 @@
+name = "xskt2-same-day-sync"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false
+[vars]
+GITHUB_REPO = "trinkse61538/xskt2"
+SITE_URL = "https://xskt2.khaitringuyen.com"
+[triggers]
+# 17:30,17:40,17:50; 18:10,18:40; 19:20,20:40,23:20,07:20 VN
+crons = ["30,40,50 10 * * *", "10,40 11 * * *", "20 0,12,16 * * *", "40 13 * * *"]

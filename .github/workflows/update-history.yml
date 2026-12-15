@@ -1,46 +1,64 @@
 name: Update XSMN History
 on:
   schedule:
-    # 17:40, 20:20, 01:20, 06:20 VN; retries after draw publication.
-    - cron: '40 10 * * *'
-    - cron: '20 13,18,23 * * *'
+    # VN: 17:17,17:30,17:37,17:47,18:07,18:37,19:17,20:37,23:17,07:17
+    - cron: '17,30,37,47 10 * * *'
+    - cron: '7,37 11 * * *'
+    - cron: '17 12,16,0 * * *'
+    - cron: '37 13 * * *'
   workflow_dispatch:
     inputs:
       recovery_batch:
         description: 'Historical verification requests (0-10 dates; opt-in)'
         default: '0'
         required: false
+      force_rebuild:
+        description: 'Rebuild derived data even when already fresh'
+        type: boolean
+        default: false
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: xskt2-history
   cancel-in-progress: false
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
         with:
           ref: main
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.12'}
+      - name: Check whether work is needed
+        id: plan
+        env:
+          RECOVERY_BATCH: ${{ inputs.recovery_batch || '0' }}
+          FORCE_REBUILD: ${{ inputs.force_rebuild || false }}
+        run: python scripts/sync_status_v3121.py plan
       - uses: actions/checkout@v5
+        if: steps.plan.outputs.work == 'true'
         with:
           repository: trinkse61538/xskt
           ref: 2accbacde384b5e514d4f5dcda8f0f07e5cc767b
           path: _legacy_reference
           persist-credentials: false
-      - uses: actions/setup-python@v6
-        with: {python-version: '3.12'}
-      - run: pip install -r requirements.txt
+      - if: steps.plan.outputs.work == 'true'
+        run: pip install -r requirements.txt
       - name: Fetch completed days
         id: crawl
+        if: steps.plan.outputs.work == 'true'
         continue-on-error: true
         run: |
-          if python scripts/update_history.py; then exit 0; fi
-          echo '::warning::Initial crawl incomplete; retry once in 45 seconds (TLS verification stays enabled).'
-          sleep 45
-          python scripts/update_history.py
+          if python scripts/update_history.py --retry-no-draw; then exit 0; fi
+          echo '::warning::Initial crawl incomplete; retry in 60 seconds (TLS verification stays enabled).'
+          sleep 60
+          python scripts/update_history.py --retry-no-draw
       - name: Audit, derive and compare
         id: derive
+        if: steps.plan.outputs.work == 'true'
         env:
           RECOVERY_BATCH: ${{ inputs.recovery_batch || '0' }}
         run: |
@@ -51,20 +69,31 @@ jobs:
           python scripts/score_results.py
           python scripts/backtest.py --legacy-js _legacy_reference/data/v51-2026-2050.v41.js
           python scripts/report_v3.py
+      - name: Write public sync status
+        if: always() && steps.plan.outputs.work == 'true' && steps.derive.outcome == 'success'
+        env:
+          CRAWL_OUTCOME: ${{ steps.crawl.outcome }}
+        run: python scripts/sync_status_v3121.py status
       - name: Commit validated data and reports
+        id: commit
         if: always() && steps.derive.outcome == 'success'
         run: |
           git config user.name 'xskt2-history-bot'
           git config user.email 'actions@users.noreply.github.com'
           git add data/history/ data/backtest/
           if ! git diff --cached --quiet; then
-            git commit -m 'data: V3 verified history and research'
+            git commit -m 'data: V3.12.1 verified history and sync status'
             git pull --rebase origin main
             git push origin main
           fi
+      - name: Request Pages deployment (including recovery from previous deployment failure)
+        if: always() && vars.XSKT2_PAGES_ACTIONS == 'true' && (steps.plan.outputs.work == 'false' || steps.commit.outcome == 'success')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy-pages-v3121.yml --repo "$GITHUB_REPOSITORY" --ref main
       - name: Report history freshness and recent integrity failures
-        if: always() && steps.derive.outcome == 'success'
+        if: always() && (steps.plan.outputs.work == 'false' || steps.derive.outcome == 'success')
         run: python scripts/check_history_freshness_v3101.py
       - name: Surface incomplete crawl
-        if: always() && steps.crawl.outcome != 'success'
+        if: always() && steps.plan.outputs.work == 'true' && steps.crawl.outcome != 'success'
         run: exit 1

@@ -1,0 +1,48 @@
+name: Deploy XSKT2 Pages V3.12.1
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: xskt2-pages-v3121
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: vars.XSKT2_PAGES_ACTIONS == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - name: Compare published commit
+        id: plan
+        run: |
+          set -e
+          sha=$(git rev-parse HEAD)
+          deployed=$(curl -fsSL --max-time 15 "https://xskt2.khaitringuyen.com/deployment-v3121.json?check=$(date +%s)" | jq -r '.sha // empty' || true)
+          if [ "$sha" = "$deployed" ]; then echo 'needed=false' >> "$GITHUB_OUTPUT"; else echo 'needed=true' >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/configure-pages@v5
+        if: steps.plan.outputs.needed == 'true'
+      - name: Prepare static site
+        if: steps.plan.outputs.needed == 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/site"
+          # Preserve all tracked static files, including historical archive and raw lookups.
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/site"
+          rm -rf "$RUNNER_TEMP/site/.github" "$RUNNER_TEMP/site/cloudflare" "$RUNNER_TEMP/site/tests" "$RUNNER_TEMP/site/scripts" "$RUNNER_TEMP/site/src"
+          jq -n --arg sha "$(git rev-parse HEAD)" --arg time "$(date -u +%FT%TZ)" '{sha:$sha,builtAt:$time}' > "$RUNNER_TEMP/site/deployment-v3121.json"
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.plan.outputs.needed == 'true'
+        with:
+          path: ${{ runner.temp }}/site
+      - uses: actions/deploy-pages@v4
+        if: steps.plan.outputs.needed == 'true'
+        id: deployment

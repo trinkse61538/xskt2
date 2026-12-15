@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: xskt2-history
   cancel-in-progress: false
@@ -29,3 +30,8 @@ jobs:
             git pull --rebase origin main
             git push origin main
           fi
+      - name: Request Pages deployment
+        if: vars.XSKT2_PAGES_ACTIONS == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy-pages-v3121.yml --repo "$GITHUB_REPOSITORY" --ref main
