@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "targetDate": "2026-12-15",
-  "updatedThrough": "2026-12-15",
-  "revision": "80c9344fb5ac4836",
-  "checkedAt": "2026-12-16T11:46:20.995266+07:00",
+  "targetDate": "2026-12-16",
+  "updatedThrough": "2026-12-16",
+  "revision": "e5133315cc443dee",
+  "checkedAt": "2026-12-17T02:56:48.307965+07:00",
   "state": "complete",
   "crawlOutcome": "success",
   "verifiedStations": 3,
@@ -21,6 +21,7 @@
     "2026-12-07",
     "2026-12-12",
     "2026-12-14",
-    "2026-12-15"
+    "2026-12-15",
+    "2026-12-16"
   ]
 }
