@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "targetDate": "2026-12-18",
-  "updatedThrough": "2026-12-18",
-  "revision": "883614a8ebfe6174",
-  "checkedAt": "2026-12-18T19:40:22.447216+07:00",
+  "targetDate": "2026-12-19",
+  "updatedThrough": "2026-12-19",
+  "revision": "a8de4bb9981e8d6f",
+  "checkedAt": "2026-12-19T22:29:31.548762+07:00",
   "state": "complete",
   "crawlOutcome": "success",
-  "verifiedStations": 3,
-  "expectedStations": 3,
+  "verifiedStations": 4,
+  "expectedStations": 4,
   "ledgerDates": [
     "2026-11-27",
     "2026-11-28",
@@ -24,6 +24,7 @@
     "2026-12-15",
     "2026-12-16",
     "2026-12-17",
-    "2026-12-18"
+    "2026-12-18",
+    "2026-12-19"
   ]
 }
